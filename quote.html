@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="color-scheme" content="light">
+  <title>报价单打印页</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23152033'/%3E%3Cpath d='M20 14h17l8 8v28H20z' fill='none' stroke='%23f58220' stroke-width='4' stroke-linejoin='round'/%3E%3Cpath d='M24 30h16M24 38h11' stroke='%23ffffff' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/quote.css">
+</head>
+<body class="quote-body">
+  <header class="quote-toolbar no-print">
+    <div class="quote-toolbar-inner">
+      <div class="quote-toolbar-title">
+        <span class="quote-toolbar-kicker">报价单打印页</span>
+        <strong id="toolbarTitle">报价单</strong>
+      </div>
+      <div class="quote-toolbar-actions">
+        <a class="qbtn qbtn-ghost" href="index.html">返回修改</a>
+        <button type="button" class="qbtn qbtn-primary" id="printBtn" disabled>打印 / 保存为 PDF</button>
+      </div>
+    </div>
+    <p class="quote-toolbar-hint">打印时请选择 A4 横向、缩放 100%，并关闭浏览器自带的“页眉和页脚”；在系统打印窗口中选择“存储为 PDF / Save as PDF”。</p>
+  </header>
+
+  <main class="quote-stage" id="quoteStage">
+    <div class="quote-paper" id="quotePaper">
+      <div id="quoteContent"></div>
+    </div>
+  </main>
+
+  <section class="quote-missing no-print" id="quoteMissing" hidden>
+    <h1>未找到报价数据</h1>
+    <p>请返回填写报价信息，再点击“生成报价单打印页”。</p>
+    <a class="qbtn qbtn-primary" href="index.html">返回填写报价</a>
+  </section>
+
+  <script src="js/quote.js"></script>
+</body>
+</html>
