@@ -1,0 +1,560 @@
+/* =========================================================
+   报价单打印页 · A4 横向
+   ========================================================= */
+
+:root {
+  --navy: #152033;
+  --navy-2: #1d2e4a;
+  --ink: #111827;
+  --muted: #64748b;
+  --orange: #f58220;
+  --orange-dark: #c76614;
+  --line: #e2e8f0;
+  --quote-sans: "DengXian", "等线", "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", sans-serif;
+  --quote-serif: "SimSun", "宋体", "Songti SC", "STSong", "Noto Serif CJK SC", serif;
+  --quote-page-width: 1123px;
+  --quote-page-height: 794px;
+  --quote-content-width: 910px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  background: #e8edf4;
+}
+
+body {
+  margin: 0;
+  color: var(--ink);
+  background: #e8edf4;
+  font-family: var(--quote-sans);
+  -webkit-font-smoothing: antialiased;
+  -webkit-text-size-adjust: 100%;
+}
+
+.no-print {
+  /* 仅用于标记非打印界面元素 */
+}
+
+/* ---------- 顶部打印工具栏 ---------- */
+.quote-toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  padding: 12px 20px 10px;
+  border-top: 3px solid var(--orange);
+  background: rgba(20, 31, 50, 0.98);
+  color: #fff;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.16);
+  backdrop-filter: blur(12px);
+}
+
+.quote-toolbar-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  max-width: 1320px;
+  margin: 0 auto;
+}
+
+.quote-toolbar-title {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.quote-toolbar-kicker {
+  color: #ffb76f;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+}
+
+.quote-toolbar-title strong {
+  overflow: hidden;
+  font-size: 16px;
+  line-height: 1.4;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.quote-toolbar-actions {
+  display: flex;
+  flex: 0 0 auto;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 9px;
+}
+
+.quote-toolbar-hint {
+  max-width: 1320px;
+  margin: 8px auto 0;
+  color: #9fb0c6;
+  font-size: 11.5px;
+  line-height: 1.6;
+}
+
+.qbtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 38px;
+  padding: 0 15px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.2;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease, opacity 0.16s ease;
+}
+
+.qbtn-primary {
+  border-color: var(--orange);
+  background: var(--orange);
+  color: #fff;
+}
+
+.qbtn-primary:hover {
+  border-color: var(--orange-dark);
+  background: var(--orange-dark);
+}
+
+.qbtn-primary:disabled {
+  cursor: wait;
+  opacity: 0.55;
+}
+
+.qbtn-ghost {
+  border-color: rgba(255, 255, 255, 0.28);
+  background: rgba(255, 255, 255, 0.04);
+  color: #fff;
+}
+
+.qbtn-ghost:hover {
+  border-color: rgba(255, 255, 255, 0.55);
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.qbtn:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(245, 130, 32, 0.32);
+}
+
+/* ---------- 页面预览区域 ---------- */
+.quote-stage {
+  width: 100%;
+  padding: 20px 12px 42px;
+  overflow-x: hidden;
+}
+
+.quote-paper {
+  position: relative;
+  width: var(--quote-page-width);
+  min-height: var(--quote-page-height);
+  margin: 0 auto;
+  padding: 72px 67.2px;
+  background: #fff;
+  box-shadow: 0 20px 55px rgba(15, 23, 42, 0.14), 0 2px 8px rgba(15, 23, 42, 0.06);
+  zoom: var(--fit-scale, 1);
+}
+
+/* ---------- 打印版报价单 ---------- */
+.quote-table {
+  width: var(--quote-content-width);
+  margin: 0;
+  border-collapse: collapse;
+  table-layout: fixed;
+  color: #000;
+}
+
+.quote-table col.col-sn { width: 5.0038%; }
+.quote-table col.col-name { width: 12.0104%; }
+.quote-table col.col-model { width: 16.6535%; }
+.quote-table col.col-spec { width: 13.1046%; }
+.quote-table col.col-qty { width: 6.4598%; }
+.quote-table col.col-unit { width: 5.0935%; }
+.quote-table col.col-price { width: 10.3724%; }
+.quote-table col.col-total { width: 11.9207%; }
+.quote-table col.col-remark { width: 19.3812%; }
+
+.quote-table thead {
+  display: table-header-group;
+}
+
+.quote-table th,
+.quote-table td {
+  margin: 0;
+  padding: 0 3px;
+  border: 1px solid #000;
+  font-weight: 400;
+  line-height: 1.25;
+  text-align: center;
+  vertical-align: middle;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.quote-table tr {
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+.quote-table .header-row {
+  height: 20.5pt;
+}
+
+.quote-table .logo-cell {
+  position: relative;
+  padding: 0;
+  vertical-align: top;
+}
+
+.quote-table .logo {
+  position: absolute;
+  top: 14.6px;
+  left: 13px;
+  display: block;
+  width: 173px;
+  height: 57px;
+  max-width: none;
+  pointer-events: none;
+  user-select: none;
+}
+
+.quote-table .company-name,
+.quote-table .company-line,
+.quote-table .meta {
+  padding-left: 3px;
+  text-align: left;
+}
+
+.quote-table .company-name {
+  position: relative;
+  z-index: 0;
+  font-family: var(--quote-serif);
+  font-size: 10pt;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.quote-table .company-line {
+  font-family: var(--quote-sans);
+  font-size: 10pt;
+  white-space: normal;
+}
+
+.quote-table .company-address {
+  font-family: var(--quote-serif);
+}
+
+.quote-table .company-phone {
+  white-space: nowrap;
+}
+
+.quote-table .meta {
+  font-family: var(--quote-sans);
+  font-size: 10pt;
+  white-space: nowrap;
+}
+
+.quote-table .quote-seal {
+  position: absolute;
+  top: 5.47px;
+  left: 73.62%;
+  z-index: 2;
+  display: block;
+  width: 122.4px;
+  height: 122.5px;
+  max-width: none;
+  pointer-events: none;
+  user-select: none;
+}
+
+.quote-table .quote-title-cell {
+  height: 13.5pt;
+  font-family: var(--quote-sans);
+  font-size: 12pt;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.quote-table .column-head-cell {
+  height: 14.5pt;
+  font-family: var(--quote-sans);
+  font-size: 10pt;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.quote-table tbody tr.data-row {
+  height: 21pt;
+}
+
+.quote-table tbody tr.data-row td {
+  padding: 1px 4px;
+  line-height: 1;
+  vertical-align: middle;
+}
+
+.quote-table .col-sn {
+  font-family: var(--quote-sans);
+  font-size: 10pt;
+  font-weight: 700;
+}
+
+.quote-table .col-name,
+.quote-table .col-qty,
+.quote-table .col-unit,
+.quote-table .col-price,
+.quote-table .col-total,
+.quote-table .col-remark {
+  font-family: var(--quote-serif);
+  font-size: 11pt;
+}
+
+.quote-table .col-model,
+.quote-table .col-spec {
+  font-family: var(--quote-sans);
+  font-size: 11pt;
+}
+
+.quote-table .col-remark {
+  text-align: left;
+}
+
+.quote-table .col-price,
+.quote-table .col-total {
+  font-variant-numeric: tabular-nums;
+}
+
+.quote-table .total-row {
+  height: 26.5pt;
+}
+
+.quote-table .total-label {
+  font-family: var(--quote-sans);
+  font-size: 10pt;
+  font-weight: 700;
+}
+
+.quote-table .total-amount {
+  font-family: var(--quote-serif);
+  font-size: 11pt;
+  font-variant-numeric: tabular-nums;
+}
+
+.quote-table .total-note {
+  padding-left: 4px;
+  font-family: var(--quote-serif);
+  font-size: 11pt;
+  text-align: left;
+}
+
+.quote-table .terms-row {
+  height: 58.5pt;
+}
+
+.quote-table .terms-cell {
+  padding: 0 4px;
+  font-family: var(--quote-sans);
+  font-size: 9pt;
+  line-height: 1.25;
+  text-align: left;
+  vertical-align: middle;
+  white-space: pre-line;
+}
+
+.quote-table .confirm-cell {
+  font-family: var(--quote-sans);
+  font-size: 9pt;
+}
+
+.quote-table .customer-row {
+  height: 20.5pt;
+}
+
+.quote-table .label-cell {
+  padding-left: 4px;
+  font-family: var(--quote-serif);
+  font-size: 10pt;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.quote-table .value-cell {
+  padding: 0 4px;
+  font-family: var(--quote-sans);
+  font-size: 10pt;
+  text-align: center;
+}
+
+.quote-table .customer-name-cell {
+  padding: 0 4px;
+  font-family: var(--quote-sans);
+  font-size: 10pt;
+  font-weight: 700;
+  text-align: left;
+}
+
+.quote-table .sender-value {
+  padding-left: 4px;
+  font-family: var(--quote-sans);
+  font-size: 10pt;
+  font-weight: 700;
+  text-align: left;
+}
+
+/* ---------- 无数据提示 ---------- */
+.quote-missing {
+  max-width: 520px;
+  margin: 70px auto;
+  padding: 34px 28px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 18px 48px rgba(15, 23, 42, 0.08);
+  text-align: center;
+}
+
+.quote-missing[hidden] {
+  display: none;
+}
+
+.quote-missing h1 {
+  margin: 0 0 10px;
+  color: var(--navy);
+  font-size: 22px;
+}
+
+.quote-missing p {
+  margin: 0 0 22px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+/* ---------- 响应式屏幕预览 ---------- */
+@media (max-width: 760px) {
+  .quote-toolbar {
+    padding: 10px 12px 9px;
+  }
+
+  .quote-toolbar-inner {
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .quote-toolbar-kicker {
+    font-size: 10px;
+  }
+
+  .quote-toolbar-title strong {
+    max-width: 48vw;
+    font-size: 13px;
+  }
+
+  .quote-toolbar-actions {
+    flex-wrap: nowrap;
+    gap: 6px;
+  }
+
+  .qbtn {
+    min-height: 36px;
+    padding: 0 10px;
+    font-size: 12px;
+  }
+
+  .quote-toolbar-hint {
+    margin-top: 7px;
+    font-size: 10.5px;
+    line-height: 1.55;
+  }
+
+  .quote-stage {
+    padding: 12px 8px 30px;
+  }
+}
+
+@media (max-width: 600px) {
+  .quote-toolbar-inner {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .quote-toolbar-title {
+    flex-direction: row;
+    align-items: baseline;
+    gap: 8px;
+  }
+
+  .quote-toolbar-title strong {
+    max-width: 65vw;
+    font-size: 13px;
+  }
+
+  .quote-toolbar-actions {
+    width: 100%;
+  }
+
+  .quote-toolbar-actions .qbtn {
+    flex: 1 1 auto;
+  }
+}
+
+/* ---------- 真正的打印页面 ---------- */
+@page {
+  size: A4 landscape;
+  margin: 0.75in 0.7in;
+}
+
+@media print {
+  html,
+  body {
+    width: auto;
+    height: auto;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #fff !important;
+  }
+
+  .no-print,
+  .quote-toolbar,
+  .quote-missing {
+    display: none !important;
+  }
+
+  .quote-stage {
+    width: auto;
+    margin: 0;
+    padding: 0;
+    overflow: visible;
+    background: #fff;
+  }
+
+  .quote-paper {
+    width: auto;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+    background: #fff;
+    box-shadow: none;
+    zoom: 1 !important;
+  }
+
+  .quote-table {
+    width: var(--quote-content-width);
+    margin: 0;
+  }
+}
