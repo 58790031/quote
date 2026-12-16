@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="description" content="报价单生成系统：填写客户与产品信息，自动带出内部型号规格，可编辑外部型号规格，生成适合手机打印的 PDF 报价单。">
+  <title>报价单生成系统</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23152033'/%3E%3Cpath d='M20 14h17l8 8v28H20z' fill='none' stroke='%23f58220' stroke-width='4' stroke-linejoin='round'/%3E%3Cpath d='M24 30h16M24 38h11' stroke='%23ffffff' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-inner">
+      <a class="app-identity" href="#" aria-label="报价单生成系统">
+        <span class="app-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h4"/></svg>
+        </span>
+        <span class="identity-copy">
+          <strong>报价单生成系统</strong>
+          <span>浏览器打印 · PDF 导出</span>
+        </span>
+      </a>
+      <div class="header-actions">
+        <button type="button" class="btn btn-ghost-light" id="resetBtn" title="清空重填" aria-label="清空重填">
+          <svg class="btn-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v6h6M20 20v-6h-6M5.2 15A8 8 0 0 0 19 8.5M18.8 9A8 8 0 0 0 5 15.5"/></svg>
+          <span class="btn-text">清空重填</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="page">
+    <div class="page-heading">
+      <div class="heading-copy">
+        <span class="eyebrow">QUOTATION BUILDER</span>
+        <h1>创建一份正式报价单</h1>
+        <p>录入客户与产品信息，选择产品后自动带出内部型号规格，可按客户要求修改外部型号规格；系统会按报价模板版式生成打印页，由浏览器打印或保存为 PDF。</p>
+      </div>
+      <div class="heading-badges" aria-label="系统信息">
+        <span class="info-chip"><i></i><span id="libraryInfo">产品库加载中…</span></span>
+        <span class="info-chip subtle">浏览器打印 PDF</span>
+      </div>
+    </div>
+
+    <form id="quoteForm" novalidate autocomplete="off">
+      <section class="card" aria-labelledby="contactHeading">
+        <div class="card-head">
+          <span class="step-label" aria-hidden="true">01</span>
+          <div class="card-head-copy">
+            <h2 id="contactHeading">客户与发件信息</h2>
+            <p>以下均为选填项。发件信息默认使用报价模板中的发件部门、报价人和移动电话，可按实际报价人修改。</p>
+          </div>
+        </div>
+
+        <div class="form-row customer-row">
+          <label class="field">
+            <span class="field-label">客户单位 <em>The Customer</em></span>
+            <input type="text" id="customerUnit" data-bind="party.customerUnit" maxlength="200" placeholder="选填，例如：XX 科技有限公司">
+          </label>
+          <label class="field">
+            <span class="field-label">部门 <em>Department</em></span>
+            <input type="text" id="customerDept" data-bind="party.customerDept" maxlength="100" placeholder="选填">
+          </label>
+          <label class="field">
+            <span class="field-label">收件人 <em>The Contact</em></span>
+            <input type="text" id="contactName" data-bind="party.contactName" maxlength="80" placeholder="选填">
+          </label>
+          <label class="field">
+            <span class="field-label">电话 <em>TEL</em></span>
+            <input type="text" id="customerPhone" data-bind="party.customerPhone" maxlength="80" inputmode="tel" placeholder="选填">
+          </label>
+        </div>
+
+        <div class="form-row sender-row">
+          <label class="field">
+            <span class="field-label">发件部门 <em>Dept.</em></span>
+            <input type="text" id="senderDept" data-bind="party.senderDept" maxlength="80" placeholder="选填">
+          </label>
+          <label class="field">
+            <span class="field-label">报价人 <em>From</em></span>
+            <input type="text" id="senderName" data-bind="party.senderName" maxlength="80" placeholder="选填">
+          </label>
+          <label class="field">
+            <span class="field-label">移动电话 <em>Mobile</em></span>
+            <input type="text" id="senderMobile" data-bind="party.senderMobile" maxlength="80" inputmode="tel" placeholder="选填">
+          </label>
+        </div>
+      </section>
+
+      <section class="card" aria-labelledby="metaHeading">
+        <div class="card-head">
+          <span class="step-label" aria-hidden="true">02</span>
+          <div class="card-head-copy">
+            <h2 id="metaHeading">报价日期与编号</h2>
+            <p>选择报价日期后自动生成编号，再按需调整当日流水号。</p>
+          </div>
+        </div>
+
+        <div class="meta-row">
+          <label class="field">
+            <span class="field-label">报价日期</span>
+            <input type="date" id="quoteDate" data-bind="date">
+          </label>
+          <div class="field number-field">
+            <span class="field-label">报价编号 <em>自动生成</em></span>
+            <div class="number-box" aria-live="polite">
+              <span id="quoteNumber">JC-BJ-20261216001</span>
+            </div>
+          </div>
+          <label class="field seq-field">
+            <span class="field-label">流水号</span>
+            <input type="text" id="seqInput" data-bind="seq" inputmode="numeric" maxlength="3" placeholder="001" aria-label="三位流水号">
+          </label>
+        </div>
+        <p class="form-hint">编号规则：<code>JC-BJ-年月日+三位流水号</code>。日期变化时编号自动联动；流水号默认 001，同日多份报价可改为 002、003…</p>
+      </section>
+
+      <section class="card product-card" aria-labelledby="itemsHeading">
+        <div class="card-head">
+          <span class="step-label" aria-hidden="true">03</span>
+          <div class="card-head-copy">
+            <h2 id="itemsHeading">报价产品</h2>
+            <p>搜索并选择产品后，自动带出内部型号、规格，同时默认填入外部型号、规格。内部信息仅供核对；<strong>外部型号、外部规格可以修改，报价单按外部型号、外部规格输出。</strong></p>
+          </div>
+        </div>
+
+        <p class="mobile-scroll-tip" aria-hidden="true">左右滑动表格查看完整列 <span>→</span></p>
+        <div class="table-scroll" id="itemsScroll">
+          <table class="entry-table" aria-label="报价产品明细录入表">
+            <caption class="sr-only">填写报价产品序号、产品名称、内部型号、内部规格、外部型号、外部规格、数量、单位、单价和备注</caption>
+            <colgroup>
+              <col class="w-sn">
+              <col class="w-name">
+              <col class="w-int-model">
+              <col class="w-int-spec">
+              <col class="w-ext-model">
+              <col class="w-ext-spec">
+              <col class="w-qty">
+              <col class="w-unit">
+              <col class="w-min">
+              <col class="w-guide">
+              <col class="w-price">
+              <col class="w-total">
+              <col class="w-remark">
+              <col class="w-action">
+            </colgroup>
+            <thead>
+              <tr>
+                <th scope="col">序号</th>
+                <th scope="col">产品名称</th>
+                <th scope="col">内部型号</th>
+                <th scope="col">内部规格</th>
+                <th scope="col" class="th-external" title="可修改；最终报价单使用此型号">外部型号</th>
+                <th scope="col" class="th-external" title="可修改；最终报价单使用此规格">外部规格</th>
+                <th scope="col">数量</th>
+                <th scope="col">单位</th>
+                <th scope="col" title="参考价仅供内部报价使用，可点击填入单价">最低价</th>
+                <th scope="col" title="参考价仅供内部报价使用，可点击填入单价">指导价</th>
+                <th scope="col">单价</th>
+                <th scope="col">总价</th>
+                <th scope="col">备注</th>
+                <th scope="col"><span class="sr-only">操作</span></th>
+              </tr>
+            </thead>
+            <tbody id="itemBody">
+              <tr class="empty-item-row">
+                <td colspan="14">
+                  <div class="empty-items">
+                    <span class="empty-items-icon" aria-hidden="true">
+                      <svg viewBox="0 0 24 24"><path d="M4 7.5 12 3l8 4.5v9L12 21l-8-4.5v-9Zm0 0L12 12m0 0 8-4.5M12 12v9"/></svg>
+                    </span>
+                    <span>还没有产品，点击下方“增加产品”开始报价</span>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="table-actions">
+          <button type="button" class="btn btn-add" id="addItemBtn">
+            <svg class="btn-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+            增加产品
+          </button>
+          <p class="table-tip">最低价 / 指导价仅供内部参考，不会输出到报价单；点击参考价可快速填入单价。单价低于最低价时，生成前会再次确认。</p>
+        </div>
+      </section>
+
+      <section class="card export-card" aria-labelledby="exportHeading">
+        <div class="card-head">
+          <span class="step-label" aria-hidden="true">04</span>
+          <div class="card-head-copy">
+            <h2 id="exportHeading">报价汇总与导出</h2>
+            <p>确认内容后生成报价单打印页；打印页沿用报价单模板版式，并保持字体大小和表格排版。</p>
+          </div>
+        </div>
+
+        <div class="totals-panel">
+          <div class="totals-copy">
+            <span class="totals-label">项目总报价（含税）</span>
+            <span class="totals-sub">共 <strong id="itemCount">0</strong> 项产品 · 自动合计</span>
+          </div>
+          <div class="totals-value" aria-live="polite"><span class="currency">¥</span><span id="totalDisplay">0.00</span></div>
+        </div>
+
+        <div class="after-table-row">
+          <label class="field total-note-field">
+            <span class="field-label">合计行备注 <em>打印在报价单合计行右侧</em></span>
+            <input type="text" id="totalNote" data-bind="totalNote" maxlength="80" placeholder="例如：含运费">
+          </label>
+          <div class="after-table-actions">
+            <button type="button" class="btn btn-primary" id="generateBtn">
+              <svg class="btn-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 8V3h10v5M7 18H5a1 1 0 0 1-1-1v-6a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1h-2M7 14h10v6H7zM17 11h.01"/></svg>
+              <span class="btn-text">生成报价单打印页</span>
+            </button>
+          </div>
+        </div>
+
+        <p class="export-hint">生成后会打开打印页；较长外部型号或规格会自动换行，文字大小保持不变。</p>
+
+        <div class="output-status" aria-live="polite">
+          <span class="status-dot" aria-hidden="true"></span>
+          <div class="status-copy">
+            <strong>下一步：打印或保存为 PDF</strong>
+            <span>生成后会打开打印页；在打印页点击“打印 / 保存为 PDF”，再在系统打印窗口选择“存储为 PDF”。</span>
+          </div>
+        </div>
+      </section>
+    </form>
+
+    <footer class="page-footer">
+      <span>报价单生成系统 · 浏览器版</span>
+      <span>填写内容仅保存在当前浏览器会话中，打印页由浏览器生成</span>
+    </footer>
+  </main>
+
+  <noscript>
+    <div class="noscript">本工具需要启用 JavaScript 才能使用，请使用 Edge、Chrome 等现代浏览器打开。</div>
+  </noscript>
+
+  <div class="product-menu" id="productMenu" role="listbox" aria-label="产品搜索建议" hidden></div>
+
+  <dialog class="variant-dialog" id="variantDialog" aria-labelledby="variantTitle">
+    <div class="dialog-card">
+      <div class="dialog-head">
+        <div>
+          <span class="dialog-kicker">选择型号规格</span>
+          <h3 id="variantTitle">选择产品型号</h3>
+          <p id="variantSub"></p>
+        </div>
+        <button type="button" class="icon-btn dialog-close" id="variantClose" aria-label="关闭型号选择窗口">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+        </button>
+      </div>
+      <div class="dialog-search">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+        <input type="text" id="variantSearch" placeholder="按型号、规格、颜色或说明筛选" autocomplete="off" aria-label="筛选型号规格">
+      </div>
+      <div class="variant-list" id="variantList"></div>
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="js/products.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
